@@ -1,78 +1,140 @@
 ﻿using System;
+using System.Collections.Generic;
 
 internal class Program
 {
-
-
-    public static int n; // Кол-во узлов графа
+    public static int n;
 
     static void Main(string[] args)
     {
         double rashod;
-        int point1, point2;
 
-        Console.WriteLine("Введите кол-во точек для ввода: ");
-        while(!int.TryParse(Console.ReadLine(), out n) && Convert.ToInt32(Console.ReadLine()) > 0) 
+        Console.Write("Введите кол-во точек для ввода: ");
+        while (!int.TryParse(Console.ReadLine(), out n) || n <= 0)
         {
-            Console.WriteLine("Кол-во точек должно быть целым положительным числом");
+            Console.Write("Ошибка! Кол-во точек должно быть целым положительным числом: ");
         }
 
         int[] points = new int[n];
-
-        Console.WriteLine("Введите номера точек (через Enter по одной): ");
+        Console.WriteLine("Введите уникальные положительные номера точек (через Enter по одной): ");
         for (int i = 0; i < n; i++)
         {
-            var x = points[i];
-            while(!int.TryParse(Console.ReadLine(), out x) && x < 1)
+            int x;
+            while (!int.TryParse(Console.ReadLine(), out x) || x < 1 || Array.IndexOf(points, x, 0, i) != -1)
             {
-                Console.WriteLine("Точка должна быть целым положительным числом");
+                Console.Write("Введите целое положительное число, которое еще не вводилось: ");
             }
             points[i] = x;
         }
 
-        double[,] a = new double [n, n];
+        double[,] a = new double[n, n];
 
+        const double INF = 1e15;
+
+        Console.WriteLine("\nВведите расстояния между точками в км (если прямой дороги нет, введите 0):");
         for (int i = 0; i < n; i++)
         {
-            for (int j = 0;  j < n; j++)
+            for (int j = 0; j < n; j++)
             {
-                Console.WriteLine("Введите расстояние между точкой " + (i + 1) + " и точкой " + (j + 1) + " : ");
-                a[i, j] = Convert.ToDouble(Console.ReadLine());
+                if (i == j)
+                {
+                    a[i, j] = 0;
+                    continue;
+                }
+
+                double dist;
+                Console.Write($"Расстояние от точки {points[i]} до точки {points[j]}: ");
+                while (!double.TryParse(Console.ReadLine(), out dist) || dist < 0)
+                {
+                    Console.Write("Расстояние должно быть неотрицательным числом: ");
+                }
+
+                a[i, j] = (dist == 0) ? INF : dist;
             }
         }
 
-        Console.WriteLine("Введите расход топлива на 100км пути: ");
-        while (!double.TryParse(Console.ReadLine(), out rashod) && Convert.ToInt32(Console.ReadLine()) > 0)
+        Console.Write("\nВведите расход топлива на 100 км пути (в литрах): ");
+        while (!double.TryParse(Console.ReadLine(), out rashod) || rashod <= 0)
         {
-            Console.WriteLine("Расход должен быть больше 0");
+            Console.Write("Расход должен быть больше 0: ");
         }
 
-        Console.WriteLine("Введите номер первой точки: ");
-        point1 = Convert.ToInt32(Console.ReadLine()) - 1;
-
-        double[] sortedA = Dijkstra(a, points[point1]);
-
-        Console.WriteLine("Кратчайшие расстояния от точки " + (points[point1]) + " до всех остальных точек: ");
-        for (int i = 0; i < sortedA.Length; i++)
+        while (true)
         {
-            Console.WriteLine(sortedA[i]);
+            Console.Write("Введите номер первой точки (или 0 для выхода): ");
+            int p1Num;
+            while (!int.TryParse(Console.ReadLine(), out p1Num) || p1Num < 0)
+            {
+                Console.Write("Введите положительный номер точки или 0: ");
+            }
+
+            if (p1Num == 0)
+            {
+                Console.WriteLine("Выход из программы...");
+                break;
+            }
+
+            int idx1 = Array.IndexOf(points, p1Num);
+            if (idx1 == -1)
+            {
+                Console.WriteLine($"Точка с номером {p1Num} не найдена на карте");
+                continue;
+            }
+
+            Console.Write("Введите номер второй точки: ");
+            int p2Num;
+            while (!int.TryParse(Console.ReadLine(), out p2Num) || p2Num <= 0)
+            {
+                Console.Write("Введите положительный номер точки: ");
+            }
+
+            int idx2 = Array.IndexOf(points, p2Num);
+            if (idx2 == -1)
+            {
+                Console.WriteLine($"Точка с номером {p2Num} не найдена на карте");
+                continue;
+            }
+
+            double[] sortedA = Dijkstra(a, idx1);
+
+            if (sortedA[idx2] >= INF)
+            {
+                Console.WriteLine($"Путь между точками {p1Num} и {p2Num} не существует.");
+            }
+            else
+            {
+                double minDistance = sortedA[idx2];
+                double fuelNeeded = (minDistance / 100.0) * rashod;
+
+                Console.WriteLine($"\nКратчайшее расстояние: {minDistance:F2} км");
+                Console.WriteLine($"Необходимый расход топлива: {fuelNeeded:F2} л");
+
+                List<int> path = new List<int>();
+                int curr = idx2;
+                path.Add(points[curr]);
+
+                while (curr != idx1)
+                {
+                    for (int prev = 0; prev < n; prev++)
+                    {
+                        if (prev != curr && a[prev, curr] < INF)
+                        {
+                            if (Math.Abs((sortedA[prev] + a[prev, curr]) - sortedA[curr]) < 1e-7)
+                            {
+                                curr = prev;
+                                path.Add(points[curr]);
+                                break;
+                            }
+                        }
+                    }
+                }
+
+                path.Reverse();
+                Console.WriteLine("Маршрут: " + string.Join(" - ", path));
+            }
         }
-
-        Console.WriteLine("Введите номер второй точки для определения кратчайшего пути между двумя точками: ");
-
-        point2 = Convert.ToInt32(Console.ReadLine()) - 1;
-        Console.WriteLine();
     }
 
-
-    /* Реализация алгоритма Дейкстры для поиска кратчайших путей во взвешенном графе.
-     * Входные данные:      а - матрица инцидентности взвешенного графа
-     *                      v0 - номер вершины, для которой вычисляются кратчайшие расстояния
-     *                           до остальных вершин
-     * Выходные данные:     одномерный массив кратчайших расстояний от вершины а 
-     *                      до каждой из вершин графа (включая саму вершину а)
-     * "Внешние" данные:    n - количество узлов графа
-     */
     private static double[] Dijkstra(double[,] a, int v0)
     {
         double[] dist = new double[n];
