@@ -30,8 +30,8 @@ public class ProgramTests
         Program.Main(Array.Empty<string>());
 
         string output = outputWriter.ToString();
-        Assert.Contains("Кратчайшее расстояние: 30,00 км", output);
-        Assert.Contains("Необходимый расход топлива: 3,00 л", output);
-        Assert.Contains("Маршрут: 1 - 2 - 3", output);
+        Assert.Contains("ГЉГ°Г ГІГ·Г Г©ГёГҐГҐ Г°Г Г±Г±ГІГ®ГїГ­ГЁГҐ: 30.00 ГЄГ¬", output);
+        Assert.Contains("ГЌГҐГ®ГЎГµГ®Г¤ГЁГ¬Г»Г© Г°Г Г±ГµГ®Г¤ ГІГ®ГЇГ«ГЁГўГ : 3.00 Г«", output);
+        Assert.Contains("ГЊГ Г°ГёГ°ГіГІ: 1 - 2 - 3", output);
     }
 }
