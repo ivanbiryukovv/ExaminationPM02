@@ -26,4 +26,4 @@ jobs:
         run: dotnet build app/ExaminationPM02/ExaminationPM02.App/ExaminationPM02.App.csproj --no-restore
 
       - name: Run tests
-        run: dotnet test app/ExaminationPM02/ExaminationPM02.Tests/ExaminationPM02.Tests.csproj --no-builf --verbosity-normal
+        run: dotnet test app/ExaminationPM02/ExaminationPM02.Tests/ExaminationPM02.Tests.csproj --no-build --verbosity-normal
