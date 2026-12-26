@@ -1,11 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
 
-internal class Program
+public class Program
 {
     public static int n;
 
-    static void Main(string[] args)
+    public static void Main(string[] args)
     {
         double rashod;
 
